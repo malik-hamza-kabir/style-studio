@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Style Studio | Fashion Store</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #fffaf8;
+  color: #333;
+}
+
+header {
+  background: #713b50;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 20px;
+}
+
+.hero {
+  background: linear-gradient(120deg, #f3dce2, #f9e9dc);
+  padding: 75px 8%;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 42px;
+  color: #713b50;
+  margin-bottom: 15px;
+}
+
+.hero p {
+  font-size: 18px;
+  margin-bottom: 25px;
+}
+
+.hero button, .add-btn {
+  background: #713b50;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+section {
+  padding: 45px 7%;
+}
+
+.section-title {
+  text-align: center;
+  color: #713b50;
+  margin-bottom: 25px;
+  font-size: 30px;
+}
+
+.filters {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.filters button {
+  padding: 10px 17px;
+  border: 1px solid #713b50;
+  background: white;
+  color: #713b50;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.filters button:hover {
+  background: #713b50;
+  color: white;
+}
+
+#search {
+  display: block;
+  width: min(100%, 400px);
+  padding: 12px;
+  margin: 0 auto 25px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 25px;
+}
+
+.product {
+  background: white;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px #00000012;
+  text-align: center;
+  padding-bottom: 20px;
+}
+
+.product img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+}
+
+.product h3 {
+  margin: 15px 5px 8px;
+}
+
+.price {
+  color: #713b50;
+  font-weight: bold;
+  margin-bottom: 13px;
+}
+
+.cart {
+  background: #f5e9ed;
+  border-radius: 10px;
+  max-width: 650px;
+  margin: auto;
+  padding: 25px;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ddcbd2;
+}
+
+.cart-item button {
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.checkout {
+  display: block;
+  margin-top: 20px;
+  background: #713b50;
+  color: white;
+  padding: 12px;
+  border: none;
+  width: 100%;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+footer {
+  background: #713b50;
+  color: white;
+  text-align: center;
+  padding: 25px;
+  margin-top: 40px;
+}
+
+@media(max-width:600px) {
+  header {
+    justify-content: center;
+    text-align: center;
+  }
+
+  nav a {
+    margin: 0 7px;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Style Studio</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#shop">Shop</a>
+    <a href="#cart">Cart 🛍️ (<span id="cart-count">0</span>)</a>
+  </nav>
+</header>
+
+<div class="hero" id="home">
+  <h1>Discover Your Style</h1>
+  <p>Beautiful Dupattas, Dresses & Fashion Brands</p>
+  <button onclick="document.getElementById('shop').scrollIntoView()">
+    Shop Now
+  </button>
+</div>
+
+<section id="shop">
+  <h2 class="section-title">Our Collection</h2>
+
+  <input id="search" type="text"
+    placeholder="Search for clothes..."
+    oninput="renderProducts()">
+
+  <div class="filters">
+    <button onclick="setCategory('All')">All</button>
+    <button onclick="setCategory('Dupatta')">Dupattas</button>
+    <button onclick="setCategory('Dress')">Dresses</button>
+    <button onclick="setCategory('Branded')">Branded</button>
+  </div>
+
+  <div class="products" id="products"></div>
+</section>
+
+<section id="cart">
+  <h2 class="section-title">Your Shopping Cart</h2>
+  <div class="cart">
+    <div id="cart-items">Your cart is empty.</div>
+    <h3 style="margin-top:20px">
+      Total: Rs. <span id="total">0</span>
+    </h3>
+    <button class="checkout" onclick="checkout()">
+      Order on WhatsApp
+    </button>
+  </div>
+</section>
+
+<footer>
+  <h3>Style Studio</h3>
+  <p>Your Fashion, Your Style.</p>
+  <p>© 2026 Style Studio. All Rights Reserved.</p>
+</footer>
+
+<script>
+const products = [
+  {
+    id: 1,
+    name: "Floral Chiffon Dupatta",
+    category: "Dupatta",
+    price: 1800,
+    image: "https://images.unsplash.com/photo-1583391733956-6c78276477e9?w=600"
+  },
+  {
+    id: 2,
+    name: "Embroidered Dupatta",
+    category: "Dupatta",
+    price: 2500,
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600"
+  },
+  {
+    id: 3,
+    name: "Elegant Women's Dress",
+    category: "Dress",
+    price: 4500,
+    image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600"
+  },
+  {
+    id: 4,
+    name: "Party Wear Outfit",
+    category: "Dress",
+    price: 5200,
+    image: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600"
+  },
+  {
+    id: 5,
+    name: "Premium Fashion Outfit",
+    category: "Branded",
+    price: 6500,
+    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600"
+  },
+  {
+    id: 6,
+    name: "Casual Fashion Wear",
+    category: "Branded",
+    price: 3800,
+    image: "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=600"
+  }
+];
+
+let category = "All";
+let cart = [];
+
+function renderProducts() {
+  const search = document.getElementById("search").value.toLowerCase();
+
+  const filtered = products.filter(p =>
+    (category === "All" || p.category === category) &&
+    p.name.toLowerCase().includes(search)
+  );
+
+  document.getElementById("products").innerHTML =
+    filtered.length ? filtered.map(p => `
+      <div class="product">
+        <img src="${p.image}" alt="${p.name}">
+        <h3>${p.name}</h3>
+        <p class="price">Rs. ${p.price.toLocaleString("en-PK")}</p>
+        <button class="add-btn" onclick="addToCart(${p.id})">
+          Add to Cart
+        </button>
+      </div>
+    `).join("") : "<p>No products found.</p>";
+}
+
+function setCategory(value) {
+  category = value;
+  renderProducts();
+}
+
+function addToCart(id) {
+  const item = cart.find(p => p.id === id);
+  if (item) {
+    item.quantity++;
+  } else {
+    cart.push({...products.find(p => p.id === id), quantity: 1});
+  }
+  renderCart();
+}
+
+function changeQuantity(id, amount) {
+  const item = cart.find(p => p.id === id);
+  if (!item) return;
+
+  item.quantity += amount;
+  if (item.quantity <= 0) {
+    cart = cart.filter(p => p.id !== id);
+  }
+  renderCart();
+}
+
+function renderCart() {
+  const container = document.getElementById("cart-items");
+  const total = cart.reduce((sum, p) => sum + p.price * p.quantity, 0);
+
+  document.getElementById("cart-count").textContent =
+    cart.reduce((sum, p) => sum + p.quantity, 0);
+
+  document.getElementById("total").textContent =
+    total.toLocaleString("en-PK");
+
+  container.innerHTML = cart.length ? cart.map(p => `
+    <div class="cart-item">
+      <span>${p.name} × ${p.quantity}</span>
+      <span>
+        Rs. ${(p.price * p.quantity).toLocaleString("en-PK")}
+        <button onclick="changeQuantity(${p.id}, -1)">−</button>
+        <button onclick="changeQuantity(${p.id}, 1)">+</button>
+      </span>
+    </div>
+  `).join("") : "Your cart is empty.";
+}
+
+function checkout() {
+  if (!cart.length) {
+    alert("Please add products to your cart first.");
+    return;
+  }
+
+  const phone = "923001234567"; // Replace with your WhatsApp number
+  const order = cart.map(p =>
+    `${p.name} x ${p.quantity} = Rs. ${p.price * p.quantity}`
+  ).join("\n");
+
+  const total = cart.reduce((sum, p) =>
+    sum + p.price * p.quantity, 0);
+
+  const message = `Hello! I want to place an order:\n${order}\nTotal: Rs. ${total}\nPlease confirm my order.`;
+
+  window.open(
+    `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+    "_blank"
+  );
+}
+
+renderProducts();
+renderCart();
+</script>
+
+</body>
+</html>
